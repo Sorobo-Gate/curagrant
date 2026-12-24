@@ -1,0 +1,25 @@
+{
+  "name": "curagrant-monorepo",
+  "version": "0.1.0",
+  "private": true,
+  "description": "CuraGrant (GRANTSY) — Stellar-powered Healthcare Grant Management & Programmable Disbursement Platform",
+  "license": "Apache-2.0",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "dev:web": "npm --workspace=@curagrant/web run dev",
+    "build": "npm --workspace=@curagrant/contract-client run build && npm --workspace=@curagrant/web run build",
+    "lint": "npm --workspaces --if-present run lint",
+    "typecheck": "npm --workspace=@curagrant/contract-client run build && npm --workspaces --if-present run typecheck",
+    "test": "npm --workspaces --if-present run test",
+    "contracts:test": "cargo test --manifest-path contracts/Cargo.toml",
+    "contracts:build": "stellar contract build --manifest-path contracts/grant-escrow/Cargo.toml",
+    "api:test": "cd services/api && go test ./...",
+    "api:run": "cd services/api && go run ./cmd/server"
+  }
+}

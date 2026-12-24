@@ -1,0 +1,18 @@
+title = "CuraGrant Secret Scanning Configuration"
+
+[extend]
+useDefault = true
+
+[[rules]]
+id = "stellar-secret-key"
+description = "Stellar Ed25519 Secret Seed (S...)"
+regex = '''\bS[A-Z2-7]{55}\b'''
+tags = ["key", "stellar", "secret"]
+
+[allowlist]
+description = "Allowlist example env files and test fixtures"
+paths = [
+  '''\.env\.example$''',
+  '''package-lock\.json$''',
+  '''Cargo\.lock$''',
+]

@@ -1,0 +1,89 @@
+<div align="center">
+
+# CuraGrant (GRANTSY)
+
+**Stellar-powered Healthcare Grant Management & Programmable Disbursement Platform**
+
+[![CI](https://github.com/Sorobo-Gate/curagrant/actions/workflows/ci.yml/badge.svg?branch=develop)](https://github.com/Sorobo-Gate/curagrant/actions/workflows/ci.yml)
+[![License](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
+[![Stellar](https://img.shields.io/badge/Stellar-Testnet_MVP-08B5E5.svg)](https://stellar.org)
+[![Soroban](https://img.shields.io/badge/Soroban-Rust_Smart_Contracts-orange.svg)](contracts/grant-escrow/)
+
+[Smart Contracts](contracts/grant-escrow/) • [TypeScript SDK](packages/contract-client/) • [Go API](services/api/) • [Web App](apps/web/) • [Sprint Plan](docs/SPRINT_PLAN.md) • [Security](SECURITY.md) • [Contributing](CONTRIBUTING.md)
+
+</div>
+
+---
+
+## Overview
+
+**CuraGrant** (implementing the GRANTSY PRD v1.1) helps healthcare-focused NGOs, foundations, and grant funders administer grant programmes, review eligibility, enforce multi-stage approval governance, and execute auditable, programmable disbursements on **Stellar** using **Soroban** smart contracts.
+
+### Architectural Separation & Privacy Boundary
+Healthcare grant applications contain sensitive personal and medical information. CuraGrant strictly separates private case management from public on-chain settlement:
+
+- **Off-chain system of record (`services/api` + PostgreSQL + private object storage):** Stores applicant profiles, medical evidence, reviewer notes, approvals, separation-of-duties rules, and an append-only integer financial ledger.
+- **On-chain programmable escrow (`contracts/grant-escrow` on Soroban):** Holds programme funds in an allowlisted asset (Testnet USDC proposed for pilot), enforces authorised roles, amount limits, one-time idempotent tranche releases, pause, and refund rules. **No PII, diagnoses, or medical records are ever written to the blockchain, contract events, or transaction memos.**
+- **Non-custodial wallet hand-off (`apps/web` + `packages/contract-client`):** Users connect Freighter or another Stellar-compatible wallet. Private keys never touch CuraGrant servers.
+- **Privacy-safe public transparency dashboard:** Publishes reconciled, aggregate programme-level funding and disbursement metrics linked to verifiable Stellar transaction references, with aggregation thresholds and anti-enumeration controls.
+
+> **Important Scope Boundary:** CuraGrant is a grant-administration and payment-coordination platform—not a bank, healthcare provider, insurer, or licensed payment custodian. All MVP deployments run on **Stellar Testnet** with non-redeemable test assets and synthetic data until independent legal, privacy, security, and operational reviews are completed.
+
+---
+
+## Repository Structure
+
+```text
+curagrant/
+├── contracts/
+│   └── grant-escrow/         # Rust + Soroban escrow smart contract & invariant tests
+├── packages/
+│   └── contract-client/      # Typed TypeScript SDK, integer base-unit math & validation
+├── services/
+│   └── api/                  # Go REST API, RBAC, append-only ledger & Stellar reconciliation
+├── apps/
+│   └── web/                  # Next.js + React + TypeScript web portal & Freighter integration
+├── docs/                     # Sprint plan, architecture, OpenAPI spec & gas benchmarks
+├── evidence/                 # Stellar Testnet contract verification & transaction evidence
+├── .github/                  # CI workflows, issue templates & PR templates
+├── docker-compose.yml        # Local PostgreSQL & MinIO object storage
+└── Makefile                  # Unified developer commands
+```
+
+---
+
+## Quick Start
+
+### Prerequisites
+- **Node.js** `>= 20` and **npm** `>= 10`
+- **Rust** + **Cargo** with `wasm32v1-none` target
+- **Stellar CLI** (`stellar`)
+- **Go** `>= 1.23`
+- **Docker** (for local PostgreSQL & MinIO)
+
+### Setup
+```bash
+cp .env.example .env
+make setup
+make up
+```
+
+### Run Tests
+```bash
+make contracts-test   # Rust Soroban contract tests
+make api-test         # Go backend tests
+npm test              # TypeScript SDK & web tests
+```
+
+---
+
+## Contributing & Drips Stellar Wave
+
+CuraGrant is built as an open-source public good designed for community collaboration, including participation in the **Drips Stellar Wave** program.
+- Read [CONTRIBUTING.md](CONTRIBUTING.md) for branching, commit conventions, and acceptance-criteria guidelines.
+- Check open issues tagged `drips-wave` and `good first issue`.
+- Review [SECURITY.md](SECURITY.md) before reporting vulnerabilities.
+
+## License
+
+Licensed under the [Apache License 2.0](LICENSE).
