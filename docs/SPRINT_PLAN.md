@@ -1,6 +1,6 @@
 # CuraGrant Sprint Plan (Dec 24, 2026 – Jan 4, 2027)
 
-**Goal:** Deliver a Testnet-verified, contributor-ready MVP of CuraGrant (GRANTSY PRD v1.1) on the `develop` branch, ready for **Drips Stellar Wave** submission and review.
+**Goal:** Deliver a Testnet-verified, contributor-ready MVP of CuraGrant (CuraGrant PRD v1.1) on the `develop` branch, ready for **Drips Stellar Wave** submission and review.
 
 ## Sprint Timeline
 

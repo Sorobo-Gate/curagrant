@@ -6,7 +6,7 @@ export default function HomePage() {
       <p style={{ fontSize: "0.875rem", fontWeight: 600, color: "#0b6e4f", textTransform: "uppercase" }}>
         Stellar Testnet MVP · Open Source
       </p>
-      <h1 style={{ fontSize: "2.25rem", margin: "0.5rem 0 1rem" }}>CuraGrant (GRANTSY)</h1>
+      <h1 style={{ fontSize: "2.25rem", margin: "0.5rem 0 1rem" }}>CuraGrant (CuraGrant)</h1>
       <p style={{ fontSize: "1.1rem", lineHeight: 1.6, color: "#334155" }}>
         Healthcare grant management and programmable Soroban disbursement platform. Private case
         records remain strictly off-chain while programme funding and tranche releases are verified

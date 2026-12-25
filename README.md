@@ -1,6 +1,6 @@
 <div align="center">
 
-# CuraGrant (GRANTSY)
+# CuraGrant (CuraGrant)
 
 **Stellar-powered Healthcare Grant Management & Programmable Disbursement Platform**
 
@@ -17,7 +17,7 @@
 
 ## Overview
 
-**CuraGrant** (implementing the GRANTSY PRD v1.1) helps healthcare-focused NGOs, foundations, and grant funders administer grant programmes, review eligibility, enforce multi-stage approval governance, and execute auditable, programmable disbursements on **Stellar** using **Soroban** smart contracts.
+**CuraGrant** (implementing the CuraGrant PRD v1.1) helps healthcare-focused NGOs, foundations, and grant funders administer grant programmes, review eligibility, enforce multi-stage approval governance, and execute auditable, programmable disbursements on **Stellar** using **Soroban** smart contracts.
 
 ### Architectural Separation & Privacy Boundary
 Healthcare grant applications contain sensitive personal and medical information. CuraGrant strictly separates private case management from public on-chain settlement:
