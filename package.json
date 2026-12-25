@@ -2,7 +2,7 @@
   "name": "curagrant-monorepo",
   "version": "0.1.0",
   "private": true,
-  "description": "CuraGrant (GRANTSY) — Stellar-powered Healthcare Grant Management & Programmable Disbursement Platform",
+  "description": "CuraGrant (CuraGrant) — Stellar-powered Healthcare Grant Management & Programmable Disbursement Platform",
   "license": "Apache-2.0",
   "workspaces": [
     "apps/*",

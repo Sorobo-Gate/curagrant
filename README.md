@@ -1,15 +1,15 @@
 <div align="center">
 
-# CuraGrant (GRANTSY)
+# CuraGrant (CuraGrant)
 
 **Stellar-powered Healthcare Grant Management & Programmable Disbursement Platform**
 
 [![CI](https://github.com/Sorobo-Gate/curagrant/actions/workflows/ci.yml/badge.svg?branch=develop)](https://github.com/Sorobo-Gate/curagrant/actions/workflows/ci.yml)
 [![License](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
-[![Stellar](https://img.shields.io/badge/Stellar-Testnet_MVP-08B5E5.svg)](https://stellar.org)
-[![Soroban](https://img.shields.io/badge/Soroban-Rust_Smart_Contracts-orange.svg)](contracts/grant-escrow/)
+[![Stellar Testnet](https://img.shields.io/badge/Stellar-Testnet_Verified-08B5E5.svg)](https://stellar.expert/explorer/testnet/contract/CAUMZGJKUGUMQ4O4YSKIRCV6FU23ABZZAJQTH3RDBN7U5SWVSLSAE332)
+[![WASM](https://img.shields.io/badge/WASM-14.4%20KB-orange.svg)](docs/gas-benchmarks.md)
 
-[Smart Contracts](contracts/grant-escrow/) • [TypeScript SDK](packages/contract-client/) • [Go API](services/api/) • [Web App](apps/web/) • [Sprint Plan](docs/SPRINT_PLAN.md) • [Security](SECURITY.md) • [Contributing](CONTRIBUTING.md)
+[Smart Contracts](contracts/grant-escrow/) • [Testnet Evidence](evidence/testnet-verified-2026-12-25.md) • [Gas Benchmarks](docs/gas-benchmarks.md) • [TypeScript SDK](packages/contract-client/) • [Go API](services/api/) • [Web App](apps/web/) • [Security](SECURITY.md) • [Contributing](CONTRIBUTING.md)
 
 </div>
 
@@ -17,7 +17,7 @@
 
 ## Overview
 
-**CuraGrant** (implementing the GRANTSY PRD v1.1) helps healthcare-focused NGOs, foundations, and grant funders administer grant programmes, review eligibility, enforce multi-stage approval governance, and execute auditable, programmable disbursements on **Stellar** using **Soroban** smart contracts.
+**CuraGrant** (implementing the CuraGrant PRD v1.1) helps healthcare-focused NGOs, foundations, and grant funders administer grant programmes, review eligibility, enforce multi-stage approval governance, and execute auditable, programmable disbursements on **Stellar** using **Soroban** smart contracts.
 
 ### Architectural Separation & Privacy Boundary
 Healthcare grant applications contain sensitive personal and medical information. CuraGrant strictly separates private case management from public on-chain settlement:

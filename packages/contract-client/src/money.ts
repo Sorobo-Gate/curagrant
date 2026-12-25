@@ -1,6 +1,6 @@
 /**
  * Exact integer base-unit money utilities.
- * Floating-point arithmetic is prohibited for financial amounts (GRANTSY PRD FR-05 / FR-32).
+ * Floating-point arithmetic is prohibited for financial amounts (CuraGrant PRD FR-05 / FR-32).
  */
 
 export const STELLAR_DEFAULT_DECIMALS = 7;

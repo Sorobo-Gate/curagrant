@@ -10,9 +10,10 @@ regex = '''\bS[A-Z2-7]{55}\b'''
 tags = ["key", "stellar", "secret"]
 
 [allowlist]
-description = "Allowlist example env files and test fixtures"
+description = "Allowlist example env files, lockfiles, and Soroban test snapshots"
 paths = [
   '''\.env\.example$''',
   '''package-lock\.json$''',
   '''Cargo\.lock$''',
+  '''contracts/grant-escrow/test_snapshots/''',
 ]
