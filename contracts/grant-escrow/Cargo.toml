@@ -3,7 +3,7 @@ name = "grant-escrow"
 version = "0.1.0"
 edition = "2021"
 license = "Apache-2.0"
-description = "CuraGrant (GRANTSY) Soroban programmable healthcare grant escrow contract"
+description = "CuraGrant (CuraGrant) Soroban programmable healthcare grant escrow contract"
 
 [lib]
 crate-type = ["cdylib", "rlib"]

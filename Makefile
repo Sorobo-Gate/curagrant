@@ -1,7 +1,7 @@
 .PHONY: help setup up down contracts-test contracts-build api-test api-run web-dev web-build test lint
 
 help:
-	@echo "CuraGrant (GRANTSY) — Common Commands"
+	@echo "CuraGrant (CuraGrant) — Common Commands"
 	@echo "  make setup           Install JS/TS, Go, and Rust dependencies"
 	@echo "  make up              Start local PostgreSQL & MinIO via Docker Compose"
 	@echo "  make down            Stop local Docker Compose services"
