@@ -9,7 +9,7 @@
 [![Stellar Testnet](https://img.shields.io/badge/Stellar-Testnet_Verified-08B5E5.svg)](https://stellar.expert/explorer/testnet/contract/CAUMZGJKUGUMQ4O4YSKIRCV6FU23ABZZAJQTH3RDBN7U5SWVSLSAE332)
 [![WASM](https://img.shields.io/badge/WASM-14.4%20KB-orange.svg)](docs/gas-benchmarks.md)
 
-[Smart Contracts](contracts/grant-escrow/) • [Testnet Evidence](evidence/testnet-verified-2026-12-25.md) • [Gas Benchmarks](docs/gas-benchmarks.md) • [TypeScript SDK](packages/contract-client/) • [Go API](services/api/) • [Web App](apps/web/) • [Security](SECURITY.md) • [Contributing](CONTRIBUTING.md)
+[Smart Contracts](contracts/grant-escrow/) • [Testnet Evidence](evidence/testnet-verified-2026-12-25.md) • [Gas Benchmarks](docs/gas-benchmarks.md) • [OpenAPI Spec](docs/openapi.yaml) • [Wave Checklist](docs/DRIPS_WAVE_CHECKLIST.md) • [Security](SECURITY.md) • [Contributing](CONTRIBUTING.md)
 
 </div>
 
@@ -80,9 +80,20 @@ npm test              # TypeScript SDK & web tests
 ## Contributing & Drips Stellar Wave
 
 CuraGrant is built as an open-source public good designed for community collaboration, including participation in the **Drips Stellar Wave** program.
+- Track maintainer acceptance readiness in [docs/DRIPS_WAVE_CHECKLIST.md](docs/DRIPS_WAVE_CHECKLIST.md) and the active Dec 24 – Jan 4 roadmap in [docs/SPRINT_PLAN.md](docs/SPRINT_PLAN.md).
 - Read [CONTRIBUTING.md](CONTRIBUTING.md) for branching, commit conventions, and acceptance-criteria guidelines.
+- Inspect the REST API contract in [docs/openapi.yaml](docs/openapi.yaml) and the Soroban escrow spec in [docs/contracts/grant-escrow.md](docs/contracts/grant-escrow.md).
 - Check open issues tagged `drips-wave` and `good first issue`.
 - Review [SECURITY.md](SECURITY.md) before reporting vulnerabilities.
+
+## Current Sprint Status (Dec 24, 2026 – Jan 4, 2027)
+
+| Component | Status | Verification |
+| :--- | :--- | :--- |
+| **Soroban Contract (`contracts/grant-escrow`)** | Deployed on Stellar Testnet (`CAUMZGJK...SLSAE332`) | 10/10 Rust tests passing, `14.4 KB` optimized WASM |
+| **TypeScript SDK (`packages/contract-client`)** | Implemented (ESM + CJS + DTS) | 8/8 Vitest unit tests passing |
+| **Go Backend API (`services/api`)** | Implemented (Auth, Org RBAC, SoD, Ledger, Reconciler, Public Transparency) | Go `vet` + `-race` integration tests passing |
+| **Next.js Web App (`apps/web`)** | Scaffolded; full portal & Freighter UI in progress (Days 8–10) | TypeScript typecheck passing |
 
 ## License
 
