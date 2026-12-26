@@ -17,7 +17,7 @@ This checklist tracks every technical, documentation, and governance signal revi
 ## 3. Full-Stack Architecture & Explicit Scope Boundaries
 - [x] Typed TypeScript SDK (`packages/contract-client`) with ESM/CJS/DTS builds & Vitest suite (`8/8` passing)
 - [x] Go Backend API + PostgreSQL schema (`services/api`) with RBAC, separation of duties, append-only integer ledger, Stellar Horizon reconciler, privacy-safe public transparency endpoint, and OpenAPI spec ([docs/openapi.yaml](openapi.yaml))
-- [ ] Next.js Web Portal & Freighter Wallet UI (`apps/web`) — scheduled for Sprint Days 8–10
+- [x] Next.js Web Portal & Freighter Wallet UI (`apps/web`) — Applicant Portal (`/apply`), Staff Governance Dashboard (`/dashboard`), Finance & Soroban Escrow Console (`/finance`), and Public Privacy-Safe Transparency Dashboard (`/transparency`)
 - [x] Clear Testnet/privacy scope boundaries documented in [README.md](../README.md) and [SECURITY.md](../SECURITY.md)
 
 ## 4. CI/CD & Contributor Readiness

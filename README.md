@@ -93,7 +93,7 @@ CuraGrant is built as an open-source public good designed for community collabor
 | **Soroban Contract (`contracts/grant-escrow`)** | Deployed on Stellar Testnet (`CAUMZGJK...SLSAE332`) | 10/10 Rust tests passing, `14.4 KB` optimized WASM |
 | **TypeScript SDK (`packages/contract-client`)** | Implemented (ESM + CJS + DTS) | 8/8 Vitest unit tests passing |
 | **Go Backend API (`services/api`)** | Implemented (Auth, Org RBAC, SoD, Ledger, Reconciler, Public Transparency) | Go `vet` + `-race` integration tests passing |
-| **Next.js Web App (`apps/web`)** | Scaffolded; full portal & Freighter UI in progress (Days 8–10) | TypeScript typecheck passing |
+| **Next.js Web App (`apps/web`)** | Implemented (Applicant Portal, Staff Governance, Finance/Freighter Escrow, Public Transparency) | TypeScript typecheck, Vitest & `next build` passing |
 
 ## License
 
