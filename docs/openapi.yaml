@@ -1,0 +1,161 @@
+openapi: 3.1.0
+info:
+  title: CuraGrant (GRANTSY) API
+  version: 0.1.0
+  description: |
+    Stellar-powered healthcare grant management and programmable disbursement REST API.
+    All monetary values are represented as exact 64-bit integer base units (`int64`).
+    Sensitive applicant PII and medical evidence remain strictly off-chain.
+servers:
+  - url: http://localhost:8080
+    description: Local Testnet Development API
+
+paths:
+  /health:
+    get:
+      summary: Service health & active Stellar network check
+      responses:
+        "200":
+          description: Healthy service response
+
+  /api/v1/public/transparency:
+    get:
+      summary: Privacy-safe public grant transparency aggregates (FR-39 / FR-40)
+      description: Returns allowlisted, reconciled programme-level aggregates with cohort suppression. Never exposes PII, medical details, or wallet-to-person mappings.
+      responses:
+        "200":
+          description: Public aggregate programme metrics
+
+  /api/v1/auth/register:
+    post:
+      summary: Register a new account and start a session (FR-01)
+      responses:
+        "201":
+          description: Account registered
+        "409":
+          description: Registration could not be completed (no account enumeration)
+
+  /api/v1/auth/login:
+    post:
+      summary: Authenticate with email and password (FR-02)
+      responses:
+        "200":
+          description: Session established
+        "401":
+          description: Invalid email or password
+
+  /api/v1/auth/logout:
+    post:
+      summary: Invalidate current session
+      responses:
+        "204":
+          description: Signed out
+
+  /api/v1/auth/me:
+    get:
+      summary: Get authenticated user profile
+      responses:
+        "200":
+          description: Current user
+
+  /api/v1/orgs:
+    post:
+      summary: Create an organisation workspace (FR-03)
+      responses:
+        "201":
+          description: Organisation created
+
+  /api/v1/orgs/{orgId}/members:
+    post:
+      summary: Assign a staff role within an organisation (FR-04)
+      responses:
+        "204":
+          description: Role assigned
+
+  /api/v1/orgs/{orgId}/programmes:
+    post:
+      summary: Create a draft healthcare grant programme (FR-05)
+      responses:
+        "201":
+          description: Programme created
+    get:
+      summary: List programmes owned by an organisation
+      responses:
+        "200":
+          description: Organisation programmes
+
+  /api/v1/orgs/{orgId}/programmes/{progId}/status:
+    patch:
+      summary: Publish, pause, close, or archive a programme (FR-07)
+      responses:
+        "200":
+          description: Programme status updated
+
+  /api/v1/orgs/{orgId}/programmes/{progId}/funding:
+    post:
+      summary: Record verified Stellar escrow funding in append-only ledger (FR-20)
+      responses:
+        "201":
+          description: Funding ledger entry created
+
+  /api/v1/programmes/{progId}/applications:
+    post:
+      summary: Submit an application to a published programme (FR-08)
+      responses:
+        "201":
+          description: Application submitted
+
+  /api/v1/orgs/{orgId}/applications:
+    get:
+      summary: List applications for an organisation
+      responses:
+        "200":
+          description: Organisation applications
+
+  /api/v1/orgs/{orgId}/applications/{appId}/reviews:
+    post:
+      summary: Record reviewer assessment and recommendation (FR-14)
+      responses:
+        "201":
+          description: Review recorded
+
+  /api/v1/orgs/{orgId}/applications/{appId}/decision:
+    post:
+      summary: Approve or reject an application with separation-of-duties enforcement (FR-16)
+      responses:
+        "200":
+          description: Decision recorded
+        "403":
+          description: Forbidden or separation-of-duties violation
+
+  /api/v1/orgs/{orgId}/awards:
+    post:
+      summary: Create an award and atomically reserve programme budget (FR-17 / FR-18)
+      responses:
+        "201":
+          description: Award created and reserved
+        "422":
+          description: Budget or max award limit exceeded
+
+  /api/v1/orgs/{orgId}/disbursements:
+    post:
+      summary: Create an idempotent tranche disbursement instruction (FR-21 / FR-22 / FR-33)
+      responses:
+        "201":
+          description: Disbursement recorded
+        "409":
+          description: Duplicate idempotency key
+
+  /api/v1/orgs/{orgId}/disbursements/{disbId}/reconcile:
+    post:
+      summary: Reconcile disbursement against authoritative Stellar Horizon data (FR-24)
+      responses:
+        "200":
+          description: Reconciled disbursement status
+
+  /api/v1/orgs/{orgId}/audit-logs:
+    get:
+      summary: Inspect read-only organisation audit trail (FR-28)
+      responses:
+        "200":
+          description: Audit log entries
