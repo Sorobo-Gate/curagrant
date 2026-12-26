@@ -10,10 +10,16 @@ regex = '''\bS[A-Z2-7]{55}\b'''
 tags = ["key", "stellar", "secret"]
 
 [allowlist]
-description = "Allowlist example env files, lockfiles, and Soroban test snapshots"
+description = "Allowlist example env files, lockfiles, Soroban test snapshots, and Go/TS unit test fixtures"
 paths = [
   '''\.env\.example$''',
   '''package-lock\.json$''',
   '''Cargo\.lock$''',
   '''contracts/grant-escrow/test_snapshots/''',
+  '''_test\.go$''',
+  '''\.test\.ts$''',
+]
+regexes = [
+  '''"idempotency_key"\s*:\s*"[^"]+"''',
+  '''"stellar_tx_hash"\s*:\s*"[0-9a-f]{64}"''',
 ]
