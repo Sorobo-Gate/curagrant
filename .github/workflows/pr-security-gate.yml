@@ -44,7 +44,7 @@ jobs:
 
       - name: Validate PR ↔ Issue linkage and Scope
         id: check
-        uses: actions/github-script@v7
+        uses: actions/github-script@v9
         with:
           github-token: ${{ secrets.GITHUB_TOKEN }}
           script: |
@@ -257,7 +257,7 @@ jobs:
           FILE_CLEAN: ${{ steps.file_check.outputs.is_clean }}
           PATTERN_FINDINGS: ${{ steps.pattern_scan.outputs.findings }}
           FILE_FINDINGS: ${{ steps.file_check.outputs.findings }}
-        uses: actions/github-script@v7
+        uses: actions/github-script@v9
         with:
           script: |
             const evaluateVerdict = require('./scripts/ci/security_verdict.js');
@@ -290,7 +290,7 @@ jobs:
           LINKED_ISSUE: ${{ needs.issue-compliance.outputs.linked_issue }}
           ISSUE_TITLE: ${{ needs.issue-compliance.outputs.issue_title }}
           SCOPE_REPORT: ${{ needs.issue-compliance.outputs.scope_report }}
-        uses: actions/github-script@v7
+        uses: actions/github-script@v9
         with:
           github-token: ${{ secrets.GITHUB_TOKEN }}
           script: |
