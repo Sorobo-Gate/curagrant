@@ -1,0 +1,32 @@
+# ═══════════════════════════════════════════════════════════════════════════
+# CODEOWNERS — CuraGrant (GRANTSY)
+# ═══════════════════════════════════════════════════════════════════════════
+# These owners are REQUIRED reviewers for all PRs touching their paths.
+# ═══════════════════════════════════════════════════════════════════════════
+
+# ── Global fallback ──────────────────────────────────────────────────────
+*                           @emarkees
+
+# ── Critical: CI/CD & GitHub config (highest priority) ───────────────────
+.github/                    @emarkees
+.github/workflows/          @emarkees
+Makefile                    @emarkees
+docker-compose.yml          @emarkees
+
+# ── Smart Contracts (Rust / Soroban) ─────────────────────────────────────
+contracts/                  @emarkees
+
+# ── Frontend (Next.js) ──────────────────────────────────────────────────
+apps/web/                   @emarkees
+
+# ── Contract Client SDK (TypeScript) ────────────────────────────────────
+packages/contract-client/   @emarkees
+
+# ── Backend API (Go + PostgreSQL) ───────────────────────────────────────
+services/api/               @emarkees
+
+# ── Security-sensitive files ─────────────────────────────────────────────
+SECURITY.md                 @emarkees
+.env.example                @emarkees
+.gitleaks.toml              @emarkees
+scripts/                    @emarkees
