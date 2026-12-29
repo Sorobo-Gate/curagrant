@@ -10,6 +10,8 @@ out/
 target/
 *.wasm
 *.tsbuildinfo
+next-env.d.ts
+apps/web/AGENTS.md
 
 # Environment & secrets
 .env
