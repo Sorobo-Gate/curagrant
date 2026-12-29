@@ -83,7 +83,8 @@ CuraGrant is built as an open-source public good designed for community collabor
 - Track maintainer acceptance readiness in [docs/DRIPS_WAVE_CHECKLIST.md](docs/DRIPS_WAVE_CHECKLIST.md) and the active Dec 24 – Jan 4 roadmap in [docs/SPRINT_PLAN.md](docs/SPRINT_PLAN.md).
 - Read [CONTRIBUTING.md](CONTRIBUTING.md) for branching, commit conventions, and acceptance-criteria guidelines.
 - Inspect the REST API contract in [docs/openapi.yaml](docs/openapi.yaml) and the Soroban escrow spec in [docs/contracts/grant-escrow.md](docs/contracts/grant-escrow.md).
-- Check open issues tagged `drips-wave` and `good first issue`.
+- Check open issues tagged `drips-wave` and `good first issue` (starter issue specs in [docs/WAVE_ISSUES.md](docs/WAVE_ISSUES.md)).
+- **Testnet Verification Note:** On-chain Soroban contract execution has been verified via Stellar CLI on Testnet ([evidence/testnet-verified-2026-12-25.md](evidence/testnet-verified-2026-12-25.md)); live Freighter browser-extension E2E signing verification is tracked in Wave Issue #1.
 - Review [SECURITY.md](SECURITY.md) before reporting vulnerabilities.
 
 ## Current Sprint Status (Dec 24, 2026 – Jan 4, 2027)
