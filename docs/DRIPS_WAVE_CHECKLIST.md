@@ -24,4 +24,6 @@ This checklist tracks every technical, documentation, and governance signal revi
 - [x] Automated GitHub Actions CI ([.github/workflows/ci.yml](../.github/workflows/ci.yml)) running Rust fmt/clippy/test/WASM, Go vet/test, TypeScript typecheck/test/build, and Gitleaks CLI secret scanning
 - [x] [CONTRIBUTING.md](../CONTRIBUTING.md), [SECURITY.md](../SECURITY.md), [CODE_OF_CONDUCT.md](../CODE_OF_CONDUCT.md), [Makefile](../Makefile), [docker-compose.yml](../docker-compose.yml), and [.env.example](../.env.example)
 - [x] Drips Wave Issue Template ([.github/ISSUE_TEMPLATE/drips_wave_issue.md](../.github/ISSUE_TEMPLATE/drips_wave_issue.md)) and PR Template ([.github/pull_request_template.md](../.github/pull_request_template.md))
-- [ ] Seed 10–15 scoped GitHub Issues labeled `drips-wave` + complexity tiers (`Trivial / 100 pts`, `Medium / 150 pts`, `High / 200 pts`) with binary acceptance criteria — scheduled for Sprint Days 11–12
+- [x] Author 4 scoped starter GitHub Issues (`drips-wave` + complexity tiers Trivial/Medium/High with binary acceptance criteria) in [docs/WAVE_ISSUES.md](WAVE_ISSUES.md) and seeding script [scripts/seed-wave-issues.ps1](../scripts/seed-wave-issues.ps1)
+- [ ] Run `gh auth login && pwsh scripts/seed-wave-issues.ps1` to publish the 4 starter issues to `Sorobo-Gate/curagrant`
+- [ ] Complete live Freighter browser-extension E2E signing check on `http://localhost:3000/finance` (tracked in Wave Issue #1)
