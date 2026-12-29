@@ -15,10 +15,6 @@ on:
 
 permissions:
   contents: read
-  pull-requests: write
-  issues: write
-  checks: read
-  actions: read
 
 concurrency:
   group: pr-security-${{ github.event.pull_request.number }}
@@ -31,6 +27,10 @@ jobs:
   issue-compliance:
     name: "📋 Issue Compliance & Scope Check"
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
+      issues: read
     outputs:
       linked_issue: ${{ steps.check.outputs.linked_issue }}
       is_compliant: ${{ steps.check.outputs.is_compliant }}
@@ -57,36 +57,34 @@ jobs:
   malware-scan:
     name: "🔬 Malicious Code Scanner"
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     outputs:
       is_clean: ${{ steps.verdict.outputs.is_clean }}
       scan_report: ${{ steps.verdict.outputs.scan_report }}
     steps:
-      - name: Checkout base repository
+      - name: Checkout trusted base repository
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
 
-      - name: Checkout PR head for scanning
+      - name: Fetch PR head ref without checking out untrusted code
         run: |
-          git fetch origin pull/${{ github.event.pull_request.number }}/head:pr-head
-          git checkout pr-head
-          # Restore trusted CI scripts from base branch to prevent scanner hijacking
-          git checkout origin/${{ github.event.pull_request.base.ref }} -- scripts/ci
+          git fetch --no-tags origin "pull/${{ github.event.pull_request.number }}/head:refs/remotes/origin/pr-head"
 
       # ── Layer 1: Pattern-based malware scan ────────────────────────────
       - name: "Layer 1 — Pattern-based malware scan"
         id: pattern_scan
         run: |
-          echo "🔍 Running pattern-based malware scan..."
+          echo "🔍 Running pattern-based malware scan on PR git objects..."
 
           FINDINGS=""
           FOUND=0
 
-          CHANGED_FILES=$(git diff --name-only origin/${{ github.event.pull_request.base.ref }}...HEAD)
+          CHANGED_FILES=$(git diff --name-only --diff-filter=ACMR "origin/${{ github.event.pull_request.base.ref }}...origin/pr-head")
 
           while IFS= read -r file; do
             [ -z "$file" ] && continue
-            [ ! -f "$file" ] && continue
 
             case "$file" in
               *.lock|*lock*|*.png|*.jpg|*.jpeg|*.gif|*.ico|*.woff|*.woff2|*.ttf|*.eot|*.svg)
@@ -95,7 +93,7 @@ jobs:
                 continue ;;
             esac
 
-            CONTENT=$(cat "$file" 2>/dev/null || true)
+            CONTENT=$(git show "origin/pr-head:$file" 2>/dev/null || true)
             [ -z "$CONTENT" ] && continue
 
             if echo "$CONTENT" | grep -Pn '(child_process|spawn|exec)\s*\(.*\b(bash|sh|cmd|powershell|curl|wget|nc|ncat)\b' 2>/dev/null; then
@@ -196,7 +194,7 @@ jobs:
             if [ -f ".gitleaks.toml" ]; then
               CONFIG_FLAG="--config=.gitleaks.toml"
             fi
-            ./gitleaks git --log-opts="origin/${{ github.event.pull_request.base.ref }}...HEAD" $CONFIG_FLAG --report-format=json --report-path=gitleaks-report.json --redact --verbose . || true
+            ./gitleaks git --log-opts="origin/${{ github.event.pull_request.base.ref }}...origin/pr-head" $CONFIG_FLAG --report-format=json --report-path=gitleaks-report.json --redact --verbose . || true
           else
             echo "⚠️ Gitleaks binary setup skipped; Layer 1 pattern scan will serve as credential check."
           fi
@@ -219,13 +217,12 @@ jobs:
       - name: "Layer 3 — Binary & Payload checks"
         id: file_check
         run: |
-          CHANGED_FILES=$(git diff --name-only origin/${{ github.event.pull_request.base.ref }}...HEAD)
+          CHANGED_FILES=$(git diff --name-only --diff-filter=ACMR "origin/${{ github.event.pull_request.base.ref }}...origin/pr-head")
           FILE_FINDINGS=""
           FILE_FOUND=0
 
           while IFS= read -r file; do
             [ -z "$file" ] && continue
-            [ ! -f "$file" ] && continue
 
             case "$file" in
               *.exe|*.dll|*.so|*.dylib|*.bat|*.cmd|*.msi|*.scr|*.pif|*.jar|*.class|.vscode/*|*/.vscode/*|*.code-workspace)
@@ -234,7 +231,7 @@ jobs:
                 ;;
             esac
 
-            FILE_SIZE=$(stat -f%z "$file" 2>/dev/null || stat --printf="%s" "$file" 2>/dev/null || echo "0")
+            FILE_SIZE=$(git cat-file -s "origin/pr-head:$file" 2>/dev/null || echo "0")
             if [ "$FILE_SIZE" -gt 3145728 ]; then
               FILE_FINDINGS="${FILE_FINDINGS}\n⚠️ **SUSPICIOUS** [\`$file\`]: File size exceeds 3MB ($(numfmt --to=iec $FILE_SIZE))"
               FILE_FOUND=1
@@ -274,6 +271,12 @@ jobs:
     needs: [issue-compliance, malware-scan]
     runs-on: ubuntu-latest
     if: always()
+    permissions:
+      contents: read
+      pull-requests: write
+      issues: write
+      checks: read
+      actions: read
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
