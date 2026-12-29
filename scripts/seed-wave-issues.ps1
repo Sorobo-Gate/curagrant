@@ -1,4 +1,5 @@
-# Seeds the 4 starter Drips Stellar Wave labels and issues on Sorobo-Gate/curagrant.
+# Seeds Drips Stellar Wave labels, PR Security Gate labels, and 3 test issues on Sorobo-Gate/curagrant.
+# Matches Sorobo-Gate/soroban-anchor-gate-app issue format and label conventions.
 # Prerequisite: run `gh auth login` first.
 
 $ErrorActionPreference = "Stop"
@@ -7,95 +8,170 @@ $repo = "Sorobo-Gate/curagrant"
 Write-Host "Ensuring labels exist on $repo..."
 $labels = @(
   @{ name = "drips-wave"; color = "582CD6"; desc = "Scoped issue eligible for Drips Stellar Wave" },
+  @{ name = "Stellar Wave"; color = "08B5E5"; desc = "Stellar Wave program sprint issue" },
+  @{ name = "wave:trivial"; color = "10B981"; desc = "Trivial complexity (100 pts)" },
+  @{ name = "wave:medium"; color = "F59E0B"; desc = "Medium complexity (150 pts)" },
+  @{ name = "wave:high"; color = "EF4444"; desc = "High complexity (200 pts)" },
+  @{ name = "test"; color = "6366F1"; desc = "Automated tests and verification" },
   @{ name = "contracts"; color = "F97316"; desc = "Rust / Soroban smart contracts" },
-  @{ name = "rust"; color = "DEA584"; desc = "Rust codebase" },
-  @{ name = "sdk"; color = "08B5E5"; desc = "TypeScript contract-client SDK" },
   @{ name = "backend"; color = "00ADD8"; desc = "Go REST API & PostgreSQL" },
-  @{ name = "go"; color = "00ADD8"; desc = "Go codebase" },
-  @{ name = "frontend"; color = "0B6E4F"; desc = "Next.js web portal & Freighter UI" }
+  @{ name = "frontend"; color = "0B6E4F"; desc = "Next.js web portal & Freighter UI" },
+  @{ name = "sdk"; color = "0284C7"; desc = "TypeScript contract-client SDK" },
+  @{ name = "security-passed"; color = "16A34A"; desc = "PR Security Gate & CI passed" },
+  @{ name = "needs-compliance"; color = "D97706"; desc = "PR missing linked issue or out-of-scope files" },
+  @{ name = "needs-security-fix"; color = "DC2626"; desc = "PR flagged by security or secret scanner" },
+  @{ name = "needs-ci-fix"; color = "E11D48"; desc = "PR has failing CI checks" },
+  @{ name = "ci-pending"; color = "64748B"; desc = "PR waiting for CI completion" }
 )
 
 foreach ($l in $labels) {
   gh label create $l.name --repo $repo --color $l.color --description $l.desc --force 2>$null
 }
 
-Write-Host "Creating 4 Drips Stellar Wave issues..."
+Write-Host "Creating 3 Drips Stellar Wave test issues..."
 
 gh issue create --repo $repo `
-  --title "[Wave] Add Freighter Testnet E2E verification walkthrough and signed tx evidence" `
-  --label "drips-wave,good first issue,docs,frontend" `
+  --title "test(contracts): add unauthorized-caller panic tests for release_tranche, cancel_award, refund, and role rotation" `
+  --label "wave:medium,drips-wave,Stellar Wave,test,contracts" `
   --body @"
-## Summary
-Document and execute a reproducible end-to-end **Freighter browser extension** verification walkthrough against the deployed Stellar Testnet \`grant-escrow\` contract (\`CAUMZGJKUGUMQ4O4YSKIRCV6FU23ABZZAJQTH3RDBN7U5SWVSLSAE332\`) on \`apps/web\` (\`/finance\`), recording the verified on-chain transaction proof in \`evidence/\`.
+**Task Complexity & Points:** Medium (150 pts) — \`wave:medium\`
+**Target Architecture Layer:** Smart Contracts (\`contracts/\`)
+**Primary Affected Files:**
+- \`contracts/grant-escrow/src/test.rs\`
+**Suggested Branch Name:** \`test/contracts-unauthorized-caller-panic-tests\`
 
-**Complexity Tier:** Trivial (100 pts)
+---
 
-## Acceptance Criteria
-- [ ] Add \`docs/FREIGHTER_TESTNET_GUIDE.md\` covering Freighter Testnet setup, Friendbot funding, connecting via \`/finance\`, and signing a Testnet transaction.
-- [ ] Verify \`/finance\` displays the shortened connected public key, Testnet network badge, and live \`get_balances()\` RPC values without console errors.
-- [ ] Record a verified Freighter-signed Stellar Testnet transaction hash and Stellar Expert link in \`evidence/freighter-verified.md\`.
-- [ ] No private keys, seed phrases, or PII included in docs, logs, or screenshots.
+### 📖 Context & Background
+The \`grant-escrow\` Soroban smart contract enforces strict role separation between \`admin\` and \`finance_officer\` across privileged state-mutating entrypoints.
 
-## Out of Scope
-- Mainnet deployment or non-Freighter wallet adapters.
+**Current Architectural Situation:**
+\`contracts/grant-escrow/src/test.rs\` verifies unauthorized-caller panics for \`create_award\` and \`set_paused\`, while \`release_tranche\`, \`cancel_award\`, \`refund\`, and \`update_finance_officer\` currently only have \`env.mock_all_auths()\` happy-path coverage.
+
+**Target Resolution:**
+Add deterministic \`#[should_panic]\` negative authorization tests using \`env.set_auths(&[])\` for all remaining privileged entrypoints.
+
+---
+
+### 🎯 Acceptance Criteria
+- [ ] Add \`#[should_panic]\` tests for unauthorized \`release_tranche\`, \`cancel_award\`, \`refund\`, and \`update_finance_officer\`.
+- [ ] \`cargo fmt --manifest-path contracts/Cargo.toml -- --check\` passes.
+- [ ] \`cargo clippy --manifest-path contracts/Cargo.toml --all-targets -- -D warnings\` passes with zero warnings.
+- [ ] \`cargo test --manifest-path contracts/Cargo.toml\` passes all tests.
+
+---
+
+### 🧪 How to Verify & Run Tests
+\`\`\`bash
+cargo fmt --manifest-path contracts/Cargo.toml -- --check
+cargo clippy --manifest-path contracts/Cargo.toml --all-targets -- -D warnings
+cargo test --manifest-path contracts/Cargo.toml
+\`\`\`
+
+---
+
+### 🚫 Out of Scope
+- Modifying \`services/api/\`, \`packages/contract-client/\`, \`apps/web/\`, \`.github/\`, or \`scripts/ci/\`.
+
+---
+
+### 📦 Submitting Your PR & Git Hygiene
+- Branch off \`develop\` using \`test/contracts-unauthorized-caller-panic-tests\`.
+- Target branch must be \`develop\` (never \`main\`) and include \`Closes #<issue>\` in the PR description.
 "@
 
 gh issue create --repo $repo `
-  --title "[Wave] Expand grant-escrow unauthorized-caller tests and add get_award_remaining view" `
-  --label "drips-wave,contracts,rust" `
+  --title "test(api): add concurrent budget reservation and privacy cohort threshold unit tests" `
+  --label "wave:medium,drips-wave,Stellar Wave,test,backend" `
   --body @"
-## Summary
-Add a read-only \`get_award_remaining(award_id) -> Result<i128, EscrowError>\` helper to \`contracts/grant-escrow\` and expand strict non-mocked authorization tests (\`env.set_auths(&[])\`) across all privileged mutating methods.
+**Task Complexity & Points:** Medium (150 pts) — \`wave:medium\`
+**Target Architecture Layer:** Go Backend API (\`services/api/\`)
+**Primary Affected Files:**
+- \`services/api/internal/store/memory_test.go\`
+**Suggested Branch Name:** \`test/api-concurrent-budget-and-privacy-cohort\`
 
-**Complexity Tier:** Medium (150 pts)
+---
 
-## Acceptance Criteria
-- [ ] Implement \`get_award_remaining(env, award_id)\` returning \`award.total_amount - award.released_amount\` for active awards and \`0\` for completed/cancelled awards (or \`AwardNotFound\`).
-- [ ] Add \`#[should_panic]\` unauthorized-caller tests covering \`release_tranche\`, \`cancel_award\`, \`refund\`, and \`update_finance_officer\`.
-- [ ] \`cargo fmt --manifest-path contracts/Cargo.toml -- --check\` and \`cargo clippy --manifest-path contracts/Cargo.toml --all-targets -- -D warnings\` pass with zero warnings.
-- [ ] \`cargo test --manifest-path contracts/Cargo.toml\` passes all tests and optimized WASM stays under 32 KB.
+### 📖 Context & Background
+\`services/api/internal/store/memory.go\` enforces concurrency-safe atomic budget reservation (FR-17/18) and small-cohort privacy suppression on \`PublicTransparencySummaries\` (FR-39).
 
-## Out of Scope
-- Changing existing event schemas or storage key layouts.
+**Target Resolution:**
+Add focused store unit and \`-race\` concurrency tests in \`services/api/internal/store/memory_test.go\`.
+
+---
+
+### 🎯 Acceptance Criteria
+- [ ] Add parallel goroutine test verifying concurrent \`CreateAward\` calls never exceed \`BudgetBaseUnits\`.
+- [ ] Add privacy boundary test verifying suppression at \`MinSuppressionCohort - 1\` and unsuppression at \`MinSuppressionCohort\`.
+- [ ] Add test verifying \`CreateDisbursement\` rejects over-disbursement while an in-flight \`PendingConfirmation\` disbursement exists.
+- [ ] \`cd services/api && go vet ./... && go test -race -v ./...\` passes with zero races.
+
+---
+
+### 🧪 How to Verify & Run Tests
+\`\`\`bash
+cd services/api
+go vet ./...
+go test -race -v ./...
+\`\`\`
+
+---
+
+### 🚫 Out of Scope
+- Modifying \`contracts/\`, \`packages/contract-client/\`, \`apps/web/\`, \`.github/\`, or \`scripts/ci/\`.
+
+---
+
+### 📦 Submitting Your PR & Git Hygiene
+- Branch off \`develop\` using \`test/api-concurrent-budget-and-privacy-cohort\`.
+- Target branch must be \`develop\` (never \`main\`) and include \`Closes #<issue>\` in the PR description.
 "@
 
 gh issue create --repo $repo `
-  --title "[Wave] Wire Applicant Portal, Staff Dashboard, and Finance Console to live Go API and Soroban RPC submission" `
-  --label "drips-wave,frontend,sdk" `
+  --title "test(web): add unit tests for Freighter wallet helpers and transparency API client" `
+  --label "wave:trivial,drips-wave,Stellar Wave,good first issue,test,frontend" `
   --body @"
-## Summary
-Connect \`apps/web\` (\`/apply\`, \`/dashboard\`, \`/finance\`) to the live Go \`/api/v1\` endpoints and submit Freighter-signed XDRs to Stellar Testnet Soroban RPC with explicit \`Pending Confirmation\` / \`Unknown — Reconciliation Required\` state handling.
+**Task Complexity & Points:** Trivial (100 pts) — \`wave:trivial\`
+**Target Architecture Layer:** Frontend Web App (\`apps/web/\`)
+**Primary Affected Files:**
+- \`apps/web/src/lib/freighter.test.ts\`
+- \`apps/web/src/lib/api.test.ts\`
+**Suggested Branch Name:** \`test/web-freighter-and-api-client-unit-tests\`
 
-**Complexity Tier:** Medium (150 pts)
+---
 
-## Acceptance Criteria
-- [ ] \`/apply\` submits validated applications to \`POST /api/v1/programmes/{progId}/applications\` and renders returned \`reference_code\` and validation errors cleanly.
-- [ ] \`/dashboard\` loads applications from \`GET /api/v1/orgs/{orgId}/applications\` and submits Approver decisions via \`POST /api/v1/orgs/{orgId}/applications/{appId}/decision\`, surfacing \`403\` Separation-of-Duties errors cleanly.
-- [ ] \`/finance\` submits Freighter-signed XDR via \`@stellar/stellar-sdk\` \`rpc.Server.sendTransaction\`, records the tx hash via \`POST /api/v1/orgs/{orgId}/disbursements\`, and reconciles without blind retries on timeout.
-- [ ] \`npm run typecheck\`, \`npm test\`, and \`npm run build\` pass in CI with unit tests for API error handling.
+### 📖 Context & Background
+\`apps/web/src/lib/freighter.ts\` and \`apps/web/src/lib/api.ts\` handle non-custodial Freighter wallet hand-off and communication with the Go \`/api/v1\` backend.
 
-## Out of Scope
-- Mainnet asset configuration or SMS/email provider integrations.
+**Target Resolution:**
+Add Vitest unit tests mocking \`@stellar/freighter-api\` and \`globalThis.fetch\` for both happy-path and error states.
+
+---
+
+### 🎯 Acceptance Criteria
+- [ ] Add \`apps/web/src/lib/freighter.test.ts\` covering extension missing, access error, valid Testnet connect, and \`signEscrowXdr\` success/decline.
+- [ ] Add \`apps/web/src/lib/api.test.ts\` covering 200 JSON responses and non-2xx error handling for \`fetchPublicTransparency\` and \`fetchApiHealth\`.
+- [ ] \`npm run typecheck && npm test && npm run build\` passes cleanly.
+
+---
+
+### 🧪 How to Verify & Run Tests
+\`\`\`bash
+npm run typecheck
+npm test
+npm run build
+\`\`\`
+
+---
+
+### 🚫 Out of Scope
+- Modifying \`contracts/\`, \`services/api/\`, \`packages/contract-client/\`, \`.github/\`, or \`scripts/ci/\`.
+
+---
+
+### 📦 Submitting Your PR & Git Hygiene
+- Branch off \`develop\` using \`test/web-freighter-and-api-client-unit-tests\`.
+- Target branch must be \`develop\` (never \`main\`) and include \`Closes #<issue>\` in the PR description.
 "@
 
-gh issue create --repo $repo `
-  --title "[Wave] Implement PostgreSQL-backed PostgresStore with atomic FOR UPDATE budget reservation" `
-  --label "drips-wave,backend,go" `
-  --body @"
-## Summary
-Extract a repository \`Store\` interface in \`services/api/internal/store\` and implement \`PostgresStore\` backed by \`pgxpool\` and \`services/api/migrations/001_initial_schema.sql\`, preserving all financial, RBAC, separation-of-duties, idempotency, and privacy-suppression invariants.
-
-**Complexity Tier:** High (200 pts)
-
-## Acceptance Criteria
-- [ ] Define a \`Store\` interface implemented by both \`MemoryStore\` and \`PostgresStore\`.
-- [ ] \`PostgresStore.CreateAward\` executes inside a locked PostgreSQL transaction (\`SELECT ... FOR UPDATE\` on the programme row) so concurrent award creations cannot over-commit \`budget_base_units\`.
-- [ ] \`PostgresStore.CreateDisbursement\` enforces \`UNIQUE (idempotency_key)\` and maps conflicts to \`store.ErrDuplicateIdempotencyKey\` (\`409 Conflict\`).
-- [ ] \`PostgresStore.PublicTransparencySummaries\` queries only allowlisted aggregate columns and enforces \`min_suppression_cohort\` suppression.
-- [ ] Add integration tests runnable against \`docker compose up -d postgres\` and ensure \`go vet ./...\` and \`go test -race ./...\` pass in CI.
-
-## Out of Scope
-- External object storage (MinIO/S3) presigned URL evidence uploads.
-"@
-
-Write-Host "Done! 4 Drips Stellar Wave issues created on $repo."
+Write-Host "Done! All labels and 3 Drips Stellar Wave test issues created on $repo."
