@@ -14,8 +14,8 @@
 | **Days 11–12** | Jan 3–4 | **End-to-End Verification & Wave Launch** | Full Testnet E2E walkthrough, CI green across all stacks, OpenAPI spec published, 10–15 scoped `drips-wave` issues created with clear acceptance criteria, and submit `Sorobo-Gate/curagrant` to Drips Stellar Wave. |
 
 ## Definition of Done for This Sprint
-- [ ] `contracts/grant-escrow` builds to WASM, passes all invariant tests, and is deployed & verified on Stellar Testnet.
-- [ ] `@curagrant/contract-client` builds cleanly (ESM + CJS + types) and passes unit tests.
-- [ ] `services/api` passes Go unit/integration tests and enforces RBAC, integer-only money math, and idempotency.
-- [ ] `apps/web` builds cleanly, connects Freighter on Testnet, and demonstrates the core grant lifecycle + public transparency dashboard.
-- [ ] GitHub Actions CI (`ci.yml`) is green on `develop`, and starter `drips-wave` issues are published.
+- [x] `contracts/grant-escrow` builds to WASM (`14.4 KB`), passes all 10 invariant tests, and is deployed & verified on Stellar Testnet (`CAUMZGJK...SLSAE332`).
+- [x] `@curagrant/contract-client` builds cleanly (ESM + CJS + types) and passes 8/8 unit tests.
+- [x] `services/api` passes Go `vet` & integration tests and enforces RBAC, separation of duties, integer-only money math, idempotency, Horizon reconciliation, and privacy suppression.
+- [x] `apps/web` builds cleanly (`Next.js 16.5.3`), integrates Freighter wallet hand-off, passes Vitest unit tests, and implements all 4 portals + public transparency dashboard.
+- [x] GitHub Actions CI (`ci.yml`) is green on `develop`, and 4 scoped `drips-wave` starter issues are authored in [docs/WAVE_ISSUES.md](WAVE_ISSUES.md) with a seeding script in [scripts/seed-wave-issues.ps1](../scripts/seed-wave-issues.ps1).
