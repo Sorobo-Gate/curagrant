@@ -34,7 +34,7 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Update sticky PR gate comment with CI verdict
-        uses: actions/github-script@v7
+        uses: actions/github-script@v9
         with:
           github-token: ${{ secrets.GITHUB_TOKEN }}
           script: |
