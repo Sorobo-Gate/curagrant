@@ -27,7 +27,7 @@
     "smol-toml": "^1.9.1"
   },
   "devDependencies": {
-    "tsup": "^8.4.0",
+    "tsup": "^9.0.0",
     "typescript": "^5.8.2",
     "vitest": "^5.1.2"
   }
