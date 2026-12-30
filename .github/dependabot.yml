@@ -1,8 +1,8 @@
 version: 2
 updates:
-  # Next.js Frontend
+  # Monorepo npm workspaces (apps/web + packages/contract-client + root package-lock.json)
   - package-ecosystem: "npm"
-    directory: "/apps/web"
+    directory: "/"
     target-branch: "develop"
     schedule:
       interval: "weekly"
@@ -13,29 +13,7 @@ updates:
     assignees:
       - "emarkees"
     commit-message:
-      prefix: "chore(deps-web)"
-    groups:
-      minor-and-patch:
-        patterns:
-          - "*"
-        update-types:
-          - "patch"
-          - "minor"
-
-  # Contract Client SDK
-  - package-ecosystem: "npm"
-    directory: "/packages/contract-client"
-    target-branch: "develop"
-    schedule:
-      interval: "weekly"
-      day: "monday"
-    open-pull-requests-limit: 5
-    reviewers:
-      - "emarkees"
-    assignees:
-      - "emarkees"
-    commit-message:
-      prefix: "chore(deps-sdk)"
+      prefix: "chore(deps-npm)"
     groups:
       minor-and-patch:
         patterns:

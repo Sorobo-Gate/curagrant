@@ -14,7 +14,7 @@ jobs:
     name: Soroban Contracts (Rust)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: dtolnay/rust-toolchain@stable
         with:
           targets: wasm32v1-none
@@ -28,8 +28,15 @@ jobs:
         run: cargo clippy --manifest-path contracts/Cargo.toml --all-targets -- -D warnings
       - name: Run contract tests
         run: cargo test --manifest-path contracts/Cargo.toml
-      - name: Build WASM target
-        run: cargo build --manifest-path contracts/grant-escrow/Cargo.toml --target wasm32v1-none --release
+      - name: Build WASM target and enforce 32 KB ceiling
+        run: |
+          cargo build --manifest-path contracts/grant-escrow/Cargo.toml --target wasm32v1-none --release
+          WASM_SIZE=$(wc -c < contracts/target/wasm32v1-none/release/grant_escrow.wasm)
+          echo "grant_escrow.wasm size: ${WASM_SIZE} bytes"
+          if [ "$WASM_SIZE" -gt 32768 ]; then
+            echo "::error::WASM binary (${WASM_SIZE} bytes) exceeds 32 KB ceiling"
+            exit 1
+          fi
 
   api:
     name: Backend API (Go)
@@ -38,7 +45,7 @@ jobs:
       run:
         working-directory: services/api
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: actions/setup-go@v5
         with:
           go-version-file: services/api/go.mod
@@ -52,8 +59,8 @@ jobs:
     name: SDK & Web App (TypeScript / Next.js)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: "22"
           cache: npm
@@ -70,7 +77,7 @@ jobs:
     name: Secret Scan (Gitleaks)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
       - name: Install Gitleaks CLI

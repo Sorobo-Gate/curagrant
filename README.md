@@ -9,7 +9,7 @@
 [![Stellar Testnet](https://img.shields.io/badge/Stellar-Testnet_Verified-08B5E5.svg)](https://stellar.expert/explorer/testnet/contract/CAUMZGJKUGUMQ4O4YSKIRCV6FU23ABZZAJQTH3RDBN7U5SWVSLSAE332)
 [![WASM](https://img.shields.io/badge/WASM-14.4%20KB-orange.svg)](docs/gas-benchmarks.md)
 
-[Smart Contracts](contracts/grant-escrow/) • [Testnet Evidence](evidence/testnet-verified-2026-12-25.md) • [Gas Benchmarks](docs/gas-benchmarks.md) • [OpenAPI Spec](docs/openapi.yaml) • [Wave Checklist](docs/DRIPS_WAVE_CHECKLIST.md) • [Security](SECURITY.md) • [Contributing](CONTRIBUTING.md)
+[Smart Contracts](contracts/grant-escrow/) • [Testnet Evidence](evidence/testnet-verified-2026-12-25.md) • [Roadmap](ROADMAP.md) • [Changelog](CHANGELOG.md) • [OpenAPI Spec](docs/openapi.yaml) • [Glossary](docs/GLOSSARY.md) • [Wave Checklist](docs/DRIPS_WAVE_CHECKLIST.md) • [Security](SECURITY.md)
 
 </div>
 

@@ -1,0 +1,313 @@
+name: Release
+
+# Automated SemVer release pipeline adapted from SorobanAnchor Gate.
+#
+# On every push/merge to `main`, this workflow:
+#   1. Derives the next SemVer version from Conventional Commits since the last
+#      stable `v*` tag (`BREAKING CHANGE` / `!:` -> major, `feat` -> minor,
+#      `fix` -> patch).
+#   2. Builds the size-optimised `grant_escrow.wasm` artifact (`wasm32v1-none`)
+#      and verifies it stays within the 32 KB WASM budget.
+#   3. Generates and verifies `SHA256SUMS.txt` and `CHANGELOG.md`.
+#   4. Tags the commit (`vMAJOR.MINOR.PATCH`) and publishes a GitHub Release
+#      with the WASM binary, checksums, and changelog attached.
+#   5. Publishes `@curagrant/contract-client` to npm when `NPM_TOKEN` is set.
+#
+# Supports `workflow_dispatch` with `mock_tag` and `dry_run` for safe rehearsals.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      mock_tag:
+        description: "Mock release tag to rehearse with (e.g. v0.0.0-mock.1)"
+        required: false
+        default: ""
+      dry_run:
+        description: "Build WASM and generate notes only; do not tag, release, or publish"
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  NODE_VERSION: "22"
+  RUST_WASM_TARGET: wasm32v1-none
+  CONTRACT_CRATE: grant_escrow
+  CONTRACT_PACKAGE: grant-escrow
+  MAX_WASM_BYTES: "32768"
+  SDK_DIR: packages/contract-client
+  RELEASE_DIR: release-assets
+
+jobs:
+  release:
+    name: Build, tag and publish release
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: write
+    env:
+      MOCK_TAG_INPUT: ${{ github.event.inputs.mock_tag }}
+      DRY_RUN_INPUT: ${{ github.event.inputs.dry_run }}
+
+    steps:
+      - name: Check out repository with full history and tags
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          fetch-tags: true
+
+      - name: Determine release version from conventional commits
+        id: version
+        run: |
+          set -euo pipefail
+
+          is_semver() {
+            pattern='^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$'
+            printf '%s' "${1#v}" | grep -Eq "$pattern"
+          }
+
+          mock_tag="${MOCK_TAG_INPUT:-}"
+          latest_tag="$(git tag --merged HEAD --list 'v[0-9]*' \
+            --sort=-v:refname | grep -Ev -- '-' | head -n 1 || true)"
+          latest_tag="${latest_tag:-}"
+
+          if [ -n "$mock_tag" ]; then
+            if ! is_semver "$mock_tag"; then
+              echo "::error::mock_tag '${mock_tag}' is not a valid vMAJOR.MINOR.PATCH tag"
+              exit 1
+            fi
+            is_mock=true
+            version="${mock_tag#v}"
+            tag="v${version}"
+            bump="mock"
+            range="HEAD"
+          else
+            is_mock=false
+            if [ -n "$latest_tag" ]; then
+              base="${latest_tag#v}"
+              range="${latest_tag}..HEAD"
+
+              subjects="$(git log --no-merges --pretty=format:%s "$range" || true)"
+              bodies="$(git log --no-merges --pretty=format:%b "$range" || true)"
+
+              if printf '%s\n' "$bodies" | grep -qE '^BREAKING[ -]CHANGE:' ||
+                 printf '%s\n' "$subjects" | grep -qE '^[a-zA-Z]+(\([^)]*\))?!:'; then
+                bump="major"
+              elif printf '%s\n' "$subjects" | grep -qE '^feat(\([^)]*\))?:'; then
+                bump="minor"
+              elif printf '%s\n' "$subjects" | grep -qE '^fix(\([^)]*\))?:'; then
+                bump="patch"
+              else
+                bump="none"
+              fi
+
+              if [ "$bump" = "none" ]; then
+                echo "No feat, fix, or breaking commits since ${latest_tag}; nothing to release."
+                {
+                  echo "skip=true"
+                  echo "version="
+                  echo "tag="
+                  echo "is_mock=false"
+                  echo "previous_tag=${latest_tag}"
+                } >> "$GITHUB_OUTPUT"
+                exit 0
+              fi
+
+              IFS=. read -r major minor patch <<<"$base"
+              case "$bump" in
+                major) major=$((major + 1)); minor=0; patch=0 ;;
+                minor) minor=$((minor + 1)); patch=0 ;;
+                patch) patch=$((patch + 1)) ;;
+              esac
+              version="${major}.${minor}.${patch}"
+            else
+              # Initial release: use crate version directly (v0.1.0)
+              base="$(sed -n 's/^version = "\([0-9][0-9.]*\)"$/\1/p' contracts/grant-escrow/Cargo.toml | head -n 1)"
+              version="${base:-0.1.0}"
+              bump="initial"
+              range="HEAD"
+            fi
+            tag="v${version}"
+          fi
+
+          echo "Resolved ${tag} (${bump}), previous=${latest_tag:-none}"
+          {
+            echo "skip=false"
+            echo "version=${version}"
+            echo "tag=${tag}"
+            echo "is_mock=${is_mock}"
+            echo "previous_tag=${latest_tag}"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Install Rust toolchain
+        if: steps.version.outputs.skip != 'true'
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32v1-none
+
+      - name: Cache Cargo registry and build output
+        if: steps.version.outputs.skip != 'true'
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: contracts -> target
+
+      - name: Build optimised contract WASM and check 32 KB budget
+        if: steps.version.outputs.skip != 'true'
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          set -euo pipefail
+          cargo build --manifest-path contracts/grant-escrow/Cargo.toml --locked --release --target "$RUST_WASM_TARGET"
+
+          wasm="contracts/target/${RUST_WASM_TARGET}/release/${CONTRACT_CRATE}.wasm"
+          if [ ! -s "$wasm" ]; then
+            echo "::error::expected WASM artifact was not produced: ${wasm}"
+            exit 1
+          fi
+
+          mkdir -p "${RELEASE_DIR}"
+          artifact="${CONTRACT_PACKAGE}-v${VERSION}.wasm"
+          cp "$wasm" "${RELEASE_DIR}/${artifact}"
+          bytes="$(wc -c <"${RELEASE_DIR}/${artifact}")"
+          echo "Built ${artifact} (${bytes} bytes)"
+          if [ "$bytes" -gt "$MAX_WASM_BYTES" ]; then
+            echo "::error::WASM artifact (${bytes} bytes) exceeds budget (${MAX_WASM_BYTES} bytes)"
+            exit 1
+          fi
+
+      - name: Generate SHA-256 checksums
+        if: steps.version.outputs.skip != 'true'
+        run: |
+          set -euo pipefail
+          cd "$RELEASE_DIR"
+          sha256sum ./*.wasm > SHA256SUMS.txt
+          sha256sum --check SHA256SUMS.txt
+          cat SHA256SUMS.txt
+
+      - name: Generate CHANGELOG.md from conventional commits
+        if: steps.version.outputs.skip != 'true'
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+          PREVIOUS_TAG: ${{ steps.version.outputs.previous_tag }}
+        run: |
+          set -euo pipefail
+          range="${PREVIOUS_TAG:+${PREVIOUS_TAG}..HEAD}"
+          range="${range:-HEAD}"
+          workdir="$(mktemp -d)"
+
+          git log --no-merges --pretty=format:'%h%x09%s%n' "${range}" > "${workdir}/all.tsv" || true
+          git log --no-merges --pretty=format:'%h%x09%s%n' --grep='BREAKING[ -]CHANGE' "${range}" > "${workdir}/breaking.tsv" || true
+          git log --no-merges --pretty=format:'%h%x09%s%n' --extended-regexp --grep='^[a-zA-Z]+(\([^)]*\))?!:' "${range}" >> "${workdir}/breaking.tsv" || true
+          sort -u "${workdir}/breaking.tsv" -o "${workdir}/breaking.tsv"
+
+          awk -F'\t' -v dir="${workdir}" '
+            NR == FNR { breaking[$1] = 1; next }
+            ($1 in breaking) { next }
+            {
+              line = "- " $1 " " $2
+              other = "^(docs|refactor|test|build|ci|chore|style|revert)$"
+              type = ""
+              if (match($2, /^[a-z]+/) > 0) type = substr($2, RSTART, RLENGTH)
+              if (type == "feat") print line > (dir "/features.tsv")
+              else if (type == "fix") print line > (dir "/fixes.tsv")
+              else if (type == "perf") print line > (dir "/perf.tsv")
+              else if (type ~ other) print line > (dir "/other.tsv")
+            }
+          ' "${workdir}/breaking.tsv" "${workdir}/all.tsv"
+
+          awk -F'\t' 'NF > 1 { print "- " $1 " " $2 }' "${workdir}/breaking.tsv" > "${workdir}/breaking.list"
+
+          {
+            echo "# Changelog"
+            echo
+            echo "## [${VERSION}] - $(date -u +%Y-%m-%d)"
+            echo
+            echo "_Changes since ${PREVIOUS_TAG:-the start of the repository}._"
+            echo
+          } > "${RELEASE_DIR}/CHANGELOG.md"
+
+          emit_section() {
+            if [ -s "$2" ]; then
+              {
+                echo "### $1"
+                echo
+                cat "$2"
+                echo
+              } >> "${RELEASE_DIR}/CHANGELOG.md"
+            fi
+          }
+
+          emit_section "⚠️ Breaking Changes" "${workdir}/breaking.list"
+          emit_section "🚀 Features" "${workdir}/features.tsv"
+          emit_section "🐛 Bug Fixes" "${workdir}/fixes.tsv"
+          emit_section "⚡ Performance Improvements" "${workdir}/perf.tsv"
+          emit_section "🧹 Other Changes" "${workdir}/other.tsv"
+
+      - name: Upload release assets as workflow artifact
+        if: steps.version.outputs.skip != 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-${{ steps.version.outputs.version }}
+          path: ${{ env.RELEASE_DIR }}/
+          if-no-files-found: error
+          retention-days: 90
+
+      - name: Tag commit and publish GitHub Release
+        if: steps.version.outputs.skip != 'true' && env.DRY_RUN_INPUT != 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ steps.version.outputs.tag }}
+          IS_MOCK: ${{ steps.version.outputs.is_mock }}
+        run: |
+          set -euo pipefail
+          if git rev-parse -q --verify "refs/tags/${TAG}" >/dev/null; then
+            echo "Tag ${TAG} already exists; reusing it."
+          else
+            git tag -a "${TAG}" -m "Release ${TAG}"
+            git push origin "refs/tags/${TAG}"
+          fi
+
+          assets=(
+            "${RELEASE_DIR}"/*.wasm
+            "${RELEASE_DIR}/SHA256SUMS.txt"
+            "${RELEASE_DIR}/CHANGELOG.md"
+          )
+          extra=()
+          if [ "${IS_MOCK}" = "true" ]; then
+            extra+=(--prerelease --latest=false)
+          fi
+
+          if gh release view "${TAG}" >/dev/null 2>&1; then
+            gh release upload "${TAG}" "${assets[@]}" --clobber
+          else
+            gh release create "${TAG}" "${assets[@]}" \
+              --title "CuraGrant ${TAG}" \
+              --notes-file "${RELEASE_DIR}/CHANGELOG.md" \
+              "${extra[@]}"
+          fi
+
+      - name: Publish @curagrant/contract-client to npm (when NPM_TOKEN configured)
+        if: steps.version.outputs.skip != 'true' && steps.version.outputs.is_mock != 'true' && env.DRY_RUN_INPUT != 'true'
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          set -euo pipefail
+          if [ -z "${NPM_TOKEN:-}" ]; then
+            echo "NPM_TOKEN secret is not configured; skipping npm publish."
+            exit 0
+          fi
+          npm ci
+          npm --workspace=@curagrant/contract-client run build
+          cd "$SDK_DIR"
+          npm version "${VERSION}" --no-git-tag-version --allow-same-version
+          npm publish --access public
