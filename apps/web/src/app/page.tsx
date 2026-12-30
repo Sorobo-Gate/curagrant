@@ -59,7 +59,7 @@ export default function HomePage() {
           <h2 style={{ marginTop: 0, fontSize: "1.1rem" }}>3. Finance &amp; Soroban Escrow</h2>
           <p className="help-text">
             Reconcile live on-chain Soroban escrow balances, prepare idempotent tranche releases
-            with opaque condition hashes, and sign non-custodially via Freighter.
+            with opaque condition hashes, and sign non-custodially via Varial Wallet (formerly Freighter).
           </p>
           <Link href="/finance">Go to Finance Console →</Link>
         </div>
