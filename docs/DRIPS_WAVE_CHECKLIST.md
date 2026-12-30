@@ -24,6 +24,6 @@ This checklist tracks every technical, documentation, and governance signal revi
 - [x] Automated GitHub Actions CI ([.github/workflows/ci.yml](../.github/workflows/ci.yml)) running Rust fmt/clippy/test/WASM, Go vet/test, TypeScript typecheck/test/build, and Gitleaks CLI secret scanning
 - [x] [CONTRIBUTING.md](../CONTRIBUTING.md), [SECURITY.md](../SECURITY.md), [CODE_OF_CONDUCT.md](../CODE_OF_CONDUCT.md), [Makefile](../Makefile), [docker-compose.yml](../docker-compose.yml), and [.env.example](../.env.example)
 - [x] Drips Wave Issue Template ([.github/ISSUE_TEMPLATE/drips_wave_issue.md](../.github/ISSUE_TEMPLATE/drips_wave_issue.md)) and PR Template ([.github/pull_request_template.md](../.github/pull_request_template.md))
-- [x] Author 4 scoped starter GitHub Issues (`drips-wave` + complexity tiers Trivial/Medium/High with binary acceptance criteria) in [docs/WAVE_ISSUES.md](WAVE_ISSUES.md) and seeding script [scripts/seed-wave-issues.ps1](../scripts/seed-wave-issues.ps1)
-- [ ] Run `gh auth login && pwsh scripts/seed-wave-issues.ps1` to publish the 4 starter issues to `Sorobo-Gate/curagrant`
-- [ ] Complete live Freighter browser-extension E2E signing check on `http://localhost:3000/finance` (tracked in Wave Issue #1)
+- [x] Author scoped starter GitHub Issues (`drips-wave` + complexity tiers Trivial/Medium/High with binary acceptance criteria) in [docs/WAVE_ISSUES.md](WAVE_ISSUES.md) and seeding script [scripts/seed-wave-issues.ps1](../scripts/seed-wave-issues.ps1)
+- [x] Published starter Wave issues (`#11`, `#12`, `#13`) and all 15 labels to `Sorobo-Gate/curagrant`
+- [x] Completed live Varial Wallet browser-extension E2E signing on `https://curagrant.vercel.app/finance` — verified tx [`b849f6b8...2d24f97a`](https://stellar.expert/explorer/testnet/tx/b849f6b888a5b4c101d28e03d9f1a60a2d233cc645d8d6d6358e52dc2d24f97a) recorded in [evidence/varial-verified-2026-12-30.md](../evidence/varial-verified-2026-12-30.md)
