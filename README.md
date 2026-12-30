@@ -8,6 +8,7 @@
 [![Live Demo](https://img.shields.io/badge/Live_Demo-curagrant.vercel.app-0B6E4F.svg)](https://curagrant.vercel.app)
 [![License](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
 [![Stellar Testnet](https://img.shields.io/badge/Stellar-Testnet_Verified-08B5E5.svg)](https://stellar.expert/explorer/testnet/contract/CAUMZGJKUGUMQ4O4YSKIRCV6FU23ABZZAJQTH3RDBN7U5SWVSLSAE332)
+[![Varial Verified](https://img.shields.io/badge/Varial-Verified_Onchain-582CD6.svg)](evidence/varial-verified-2026-12-30.md)
 [![WASM](https://img.shields.io/badge/WASM-14.4%20KB-orange.svg)](docs/gas-benchmarks.md)
 
 [Smart Contracts](contracts/grant-escrow/) • [Testnet Evidence](evidence/testnet-verified-2026-12-25.md) • [Roadmap](ROADMAP.md) • [Changelog](CHANGELOG.md) • [OpenAPI Spec](docs/openapi.yaml) • [Glossary](docs/GLOSSARY.md) • [Wave Checklist](docs/DRIPS_WAVE_CHECKLIST.md) • [Security](SECURITY.md)
@@ -85,7 +86,7 @@ CuraGrant is built as an open-source public good designed for community collabor
 - Read [CONTRIBUTING.md](CONTRIBUTING.md) for branching, commit conventions, and acceptance-criteria guidelines.
 - Inspect the REST API contract in [docs/openapi.yaml](docs/openapi.yaml) and the Soroban escrow spec in [docs/contracts/grant-escrow.md](docs/contracts/grant-escrow.md).
 - Check open issues tagged `drips-wave` and `good first issue` (starter issue specs in [docs/WAVE_ISSUES.md](docs/WAVE_ISSUES.md)).
-- **Testnet Verification Note:** On-chain Soroban contract execution has been verified via Stellar CLI on Testnet ([evidence/testnet-verified-2026-12-25.md](evidence/testnet-verified-2026-12-25.md)); live Freighter browser-extension E2E signing verification is tracked in Wave Issue #1.
+- **Testnet Verification Proof:** Both CLI contract lifecycle ([evidence/testnet-verified-2026-12-25.md](evidence/testnet-verified-2026-12-25.md)) and live **Varial Wallet** browser-extension signing on `curagrant.vercel.app/finance` ([evidence/varial-verified-2026-12-30.md](evidence/varial-verified-2026-12-30.md)) are verified on Stellar Testnet.
 - Review [SECURITY.md](SECURITY.md) before reporting vulnerabilities.
 
 ## Current Sprint Status (Dec 24, 2026 – Jan 4, 2027)
