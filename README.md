@@ -5,6 +5,7 @@
 **Stellar-powered Healthcare Grant Management & Programmable Disbursement Platform**
 
 [![CI](https://github.com/Sorobo-Gate/curagrant/actions/workflows/ci.yml/badge.svg?branch=develop)](https://github.com/Sorobo-Gate/curagrant/actions/workflows/ci.yml)
+[![Live Demo](https://img.shields.io/badge/Live_Demo-curagrant.vercel.app-0B6E4F.svg)](https://curagrant.vercel.app)
 [![License](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
 [![Stellar Testnet](https://img.shields.io/badge/Stellar-Testnet_Verified-08B5E5.svg)](https://stellar.expert/explorer/testnet/contract/CAUMZGJKUGUMQ4O4YSKIRCV6FU23ABZZAJQTH3RDBN7U5SWVSLSAE332)
 [![WASM](https://img.shields.io/badge/WASM-14.4%20KB-orange.svg)](docs/gas-benchmarks.md)
