@@ -24,10 +24,13 @@ export default function FinancePage() {
   const [loadingBalances, setLoadingBalances] = useState(false);
   const [balanceError, setBalanceError] = useState<string | null>(null);
 
-  const [awardRef, setAwardRef] = useState("curagrant:award:001");
-  const [trancheAmount, setTrancheAmount] = useState("2.5");
-  const [idempotencyKey, setIdempotencyKey] = useState("tranche-release-001");
+  const [awardRef, setAwardRef] = useState("curagrant:award:varial-demo-01");
+  const [trancheAmount, setTrancheAmount] = useState("0.5");
+  const [idempotencyKey, setIdempotencyKey] = useState("varial-tranche-01");
+  const [submitting, setSubmitting] = useState(false);
   const [txStatus, setTxStatus] = useState<string>("awaiting_approval");
+  const [txHash, setTxHash] = useState<string | null>(null);
+  const [txExplorerUrl, setTxExplorerUrl] = useState<string | null>(null);
   const [txMessage, setTxMessage] = useState<string | null>(null);
 
   async function handleFetchLiveBalances() {
@@ -50,7 +53,10 @@ export default function FinancePage() {
   }
 
   async function handlePrepareAndSignTranche() {
+    setSubmitting(true);
     setTxMessage(null);
+    setTxHash(null);
+    setTxExplorerUrl(null);
     try {
       const wallet = await connectVarialWallet();
       if (!wallet.network.toLowerCase().includes("testnet")) {
@@ -81,13 +87,29 @@ export default function FinancePage() {
         wallet.networkPassphrase,
         wallet.publicKey
       );
-      setTxStatus("unknown");
-      setTxMessage(
-        `Signed XDR generated via Varial Wallet (${signedXdr.slice(0, 32)}...). Submit & reconcile via Soroban RPC / Horizon before marking Confirmed — never blind retry.`
-      );
+
+      setTxMessage("Signed in Varial Wallet. Broadcasting to Stellar Testnet Soroban RPC...");
+      const result = await client.submitSignedXdr(signedXdr);
+      setTxHash(result.hash);
+      setTxExplorerUrl(result.explorerUrl);
+      setTxStatus(result.status);
+
+      if (result.status === "successful") {
+        setTxMessage("Tranche release confirmed on Stellar Testnet via Varial Wallet!");
+        await handleFetchLiveBalances();
+      } else if (result.status === "unknown") {
+        setTxMessage(
+          result.error ||
+            "Network confirmation timed out. Inspect on Stellar Expert before retrying."
+        );
+      } else {
+        setTxMessage(result.error || "Transaction failed on-chain.");
+      }
     } catch (err) {
       setTxStatus("reconciliation_required");
       setTxMessage(err instanceof Error ? err.message : "Failed to prepare/sign transaction");
+    } finally {
+      setSubmitting(false);
     }
   }
 
@@ -182,7 +204,7 @@ export default function FinancePage() {
         </div>
 
         <div className="field" style={{ maxWidth: 320 }}>
-          <label htmlFor="tranche-amt">Tranche Release Amount (Testnet Asset)</label>
+          <label htmlFor="tranche-amt">Tranche Release Amount (Testnet XLM)</label>
           <input
             id="tranche-amt"
             value={trancheAmount}
@@ -197,8 +219,20 @@ export default function FinancePage() {
         </div>
 
         {txMessage && (
-          <div className="notice notice-warn" role="status" style={{ marginBottom: "1rem" }}>
-            {txMessage}
+          <div
+            className={`notice ${txStatus === "successful" ? "notice-success" : "notice-warn"}`}
+            role="status"
+            style={{ marginBottom: "1rem" }}
+          >
+            <div>{txMessage}</div>
+            {txHash && txExplorerUrl && (
+              <div style={{ marginTop: "0.5rem" }}>
+                <strong>Transaction Hash:</strong>{" "}
+                <a href={txExplorerUrl} target="_blank" rel="noreferrer">
+                  <code>{txHash}</code>
+                </a>
+              </div>
+            )}
           </div>
         )}
 
@@ -206,8 +240,11 @@ export default function FinancePage() {
           type="button"
           className="btn btn-primary"
           onClick={handlePrepareAndSignTranche}
+          disabled={submitting}
         >
-          Prepare &amp; Sign Tranche Release with Varial Wallet
+          {submitting
+            ? "Signing & Submitting on Testnet..."
+            : "Sign & Submit Tranche Release with Varial Wallet"}
         </button>
       </section>
     </main>

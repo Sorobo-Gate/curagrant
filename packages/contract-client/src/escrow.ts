@@ -61,6 +61,13 @@ export interface GrantEscrowClientOptions {
   rpcUrl?: string;
 }
 
+export interface SubmittedTxResult {
+  hash: string;
+  status: "successful" | "failed" | "unknown";
+  explorerUrl: string;
+  error?: string;
+}
+
 function assertPositiveAmount(amount: bigint, label = "amount"): void {
   if (amount <= 0n) {
     throw new Error(`${label} must be greater than zero`);
@@ -293,5 +300,51 @@ export class GrantEscrowClient {
     return this.simulateReadOnly<boolean>(viewerPublicKey, "is_released", [
       encodeBytes32ScVal(releaseIdHex),
     ]);
+  }
+
+  /**
+   * Broadcasts a wallet-signed XDR transaction to Soroban RPC and polls for authoritative
+   * confirmation. Polling timeouts strictly return `status: "unknown"` (PRD FR-24 / Appendix C).
+   */
+  async submitSignedXdr(signedXdr: string, maxAttempts = 20, intervalMs = 1500): Promise<SubmittedTxResult> {
+    const tx = TransactionBuilder.fromXDR(signedXdr, this.networkPassphrase);
+    const sendRes = await this.server.sendTransaction(tx);
+    const explorerBase =
+      this.network === "mainnet"
+        ? "https://stellar.expert/explorer/public/tx"
+        : "https://stellar.expert/explorer/testnet/tx";
+    const explorerUrl = `${explorerBase}/${sendRes.hash}`;
+
+    if (sendRes.status === "ERROR") {
+      return {
+        hash: sendRes.hash,
+        status: "failed",
+        explorerUrl,
+        error: "Soroban RPC rejected transaction submission.",
+      };
+    }
+
+    for (let attempt = 0; attempt < maxAttempts; attempt++) {
+      const txRes = await this.server.getTransaction(sendRes.hash);
+      if (txRes.status === rpc.Api.GetTransactionStatus.SUCCESS) {
+        return { hash: sendRes.hash, status: "successful", explorerUrl };
+      }
+      if (txRes.status === rpc.Api.GetTransactionStatus.FAILED) {
+        return {
+          hash: sendRes.hash,
+          status: "failed",
+          explorerUrl,
+          error: "Transaction failed on-chain.",
+        };
+      }
+      await new Promise((resolve) => setTimeout(resolve, intervalMs));
+    }
+
+    return {
+      hash: sendRes.hash,
+      status: "unknown",
+      explorerUrl,
+      error: "Confirmation timed out; reconcile against Stellar Explorer/Horizon before retrying.",
+    };
   }
 }
