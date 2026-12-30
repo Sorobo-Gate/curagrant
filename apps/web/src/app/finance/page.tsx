@@ -8,7 +8,7 @@ import {
   sha256ToBytes32,
   toBaseUnits,
 } from "@curagrant/contract-client";
-import { connectFreighterWallet, signEscrowXdr } from "../../lib/freighter";
+import { connectVarialWallet, signEscrowXdr } from "../../lib/freighter";
 import {
   DEFAULT_TESTNET_CONTRACT_ID,
   STELLAR_EXPERT_CONTRACT_URL,
@@ -52,9 +52,9 @@ export default function FinancePage() {
   async function handlePrepareAndSignTranche() {
     setTxMessage(null);
     try {
-      const wallet = await connectFreighterWallet();
+      const wallet = await connectVarialWallet();
       if (!wallet.network.toLowerCase().includes("testnet")) {
-        throw new Error("Switch Freighter to Stellar Testnet before signing.");
+        throw new Error("Switch Varial Wallet to Stellar Testnet before signing.");
       }
 
       const amountUnits = toBaseUnits(trancheAmount, 7);
@@ -76,10 +76,14 @@ export default function FinancePage() {
         conditionHashHex,
       });
 
-      const signedXdr = await signEscrowXdr(unsignedXdr, wallet.networkPassphrase);
+      const signedXdr = await signEscrowXdr(
+        unsignedXdr,
+        wallet.networkPassphrase,
+        wallet.publicKey
+      );
       setTxStatus("unknown");
       setTxMessage(
-        `Signed XDR generated via Freighter (${signedXdr.slice(0, 32)}...). Submit & reconcile via Soroban RPC / Horizon before marking Confirmed — never blind retry.`
+        `Signed XDR generated via Varial Wallet (${signedXdr.slice(0, 32)}...). Submit & reconcile via Soroban RPC / Horizon before marking Confirmed — never blind retry.`
       );
     } catch (err) {
       setTxStatus("reconciliation_required");
@@ -154,7 +158,7 @@ export default function FinancePage() {
 
       <section className="card">
         <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "center", gap: "0.75rem", marginBottom: "1rem" }}>
-          <h2 style={{ margin: 0, fontSize: "1.1rem" }}>Non-Custodial Tranche Release (Freighter Hand-Off)</h2>
+          <h2 style={{ margin: 0, fontSize: "1.1rem" }}>Non-Custodial Tranche Release (Varial Wallet Hand-Off)</h2>
           <span className={`badge badge-${statusMeta.tone}`}>{statusMeta.label}</span>
         </div>
 
@@ -203,7 +207,7 @@ export default function FinancePage() {
           className="btn btn-primary"
           onClick={handlePrepareAndSignTranche}
         >
-          Prepare &amp; Sign Tranche Release with Freighter
+          Prepare &amp; Sign Tranche Release with Varial Wallet
         </button>
       </section>
     </main>
