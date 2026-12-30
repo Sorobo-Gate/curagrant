@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { isValidStellarAccount, toBaseUnits } from "@curagrant/contract-client";
-import { connectFreighterWallet } from "../../lib/freighter";
+import { connectVarialWallet } from "../../lib/freighter";
 import { getStatusMeta } from "../../lib/format";
 
 interface DraftApplication {
@@ -50,13 +50,13 @@ export default function ApplyPage() {
 
   const walletValid = destinationWallet.trim().length > 0 && isValidStellarAccount(destinationWallet.trim());
 
-  async function handleFillFromFreighter() {
+  async function handleFillFromWallet() {
     setError(null);
     try {
-      const w = await connectFreighterWallet();
+      const w = await connectVarialWallet();
       setDestinationWallet(w.publicKey);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not read Freighter address");
+      setError(err instanceof Error ? err.message : "Could not read Varial Wallet address");
     }
   }
 
@@ -166,9 +166,9 @@ export default function ApplyPage() {
               <button
                 type="button"
                 className="btn btn-secondary"
-                onClick={handleFillFromFreighter}
+                onClick={handleFillFromWallet}
               >
-                Use Freighter Address
+                Use Varial Address
               </button>
             </div>
             <span className="help-text">

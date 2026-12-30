@@ -1,14 +1,19 @@
 "use client";
 
 import { useState } from "react";
-import { connectFreighterWallet, type ConnectedWallet } from "../lib/freighter";
+import {
+  connectVarialWallet,
+  disconnectVarialWallet,
+  type ConnectedWallet,
+} from "../lib/freighter";
 import { shortenAddress } from "../lib/format";
 
 interface WalletConnectButtonProps {
   onConnect?: (wallet: ConnectedWallet) => void;
+  onDisconnect?: () => void;
 }
 
-export function WalletConnectButton({ onConnect }: WalletConnectButtonProps) {
+export function WalletConnectButton({ onConnect, onDisconnect }: WalletConnectButtonProps) {
   const [wallet, setWallet] = useState<ConnectedWallet | null>(null);
   const [connecting, setConnecting] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -18,14 +23,25 @@ export function WalletConnectButton({ onConnect }: WalletConnectButtonProps) {
     setConnecting(true);
     setError(null);
     try {
-      const connected = await connectFreighterWallet();
+      const connected = await connectVarialWallet();
       setWallet(connected);
       onConnect?.(connected);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to connect Freighter");
+      setError(err instanceof Error ? err.message : "Failed to connect Varial Wallet");
     } finally {
       setConnecting(false);
     }
+  }
+
+  async function handleDisconnect() {
+    setError(null);
+    try {
+      await disconnectVarialWallet();
+    } catch {
+      // Always clear local UI state even if extension already disconnected
+    }
+    setWallet(null);
+    onDisconnect?.();
   }
 
   async function handleCopy() {
@@ -50,6 +66,14 @@ export function WalletConnectButton({ onConnect }: WalletConnectButtonProps) {
         >
           {copied ? "Copied!" : shortenAddress(wallet.publicKey)}
         </button>
+        <button
+          type="button"
+          className="btn btn-secondary"
+          onClick={handleDisconnect}
+          aria-label="Disconnect Varial Wallet"
+        >
+          Disconnect
+        </button>
       </div>
     );
   }
@@ -62,7 +86,7 @@ export function WalletConnectButton({ onConnect }: WalletConnectButtonProps) {
         onClick={handleConnect}
         disabled={connecting}
       >
-        {connecting ? "Connecting Freighter..." : "Connect Freighter"}
+        {connecting ? "Connecting Varial..." : "Connect Varial Wallet"}
       </button>
       {error && (
         <span style={{ fontSize: "0.75rem", color: "var(--danger)", maxWidth: 280, textAlign: "right" }}>

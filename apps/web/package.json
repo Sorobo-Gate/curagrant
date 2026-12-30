@@ -13,7 +13,7 @@
   },
   "dependencies": {
     "@curagrant/contract-client": "0.1.0",
-    "@stellar/freighter-api": "^6.0.2",
+    "@stellar/varial-sdk": "^7.0.0",
     "next": "^16.5.3",
     "react": "^19.0.0",
     "react-dom": "^19.0.0"
